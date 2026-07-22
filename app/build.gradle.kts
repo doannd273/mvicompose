@@ -25,27 +25,43 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    flavorDimensions += "env"
+
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-DEV"
+            buildConfigField(
+                "String",
+                "BASE_URL",
+                "\"https://jsonplaceholder.typicode.com/\""
+            )
+        }
+
+        create("production") {
+            dimension = "env"
+            buildConfigField(
+                "String",
+                "BASE_URL",
+                "\"https://jsonplaceholder.typicode.com/\""
+            )
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
-            isShrinkResources = false
-            isDebuggable = false
-
-            buildConfigField("String", "BASE_URL", "\"https://jsonplaceholder.typicode.com/\"")
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-DEV"
+            isDebuggable = true
         }
 
         release {
-            buildConfigField("String", "BASE_URL", "\"https://pro-jsonplaceholder.typicode.com/\"")
             isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false
-
             optimization {
                 enable = false
             }
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {
@@ -91,6 +107,7 @@ dependencies {
     implementation(libs.androidx.media3.ui.compose.material3)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp.logging.interceptor)
     implementation(libs.timber)
     ksp(libs.androidx.room.compiler)
     ksp(libs.hilt.android.compiler)
